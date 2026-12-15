@@ -157,7 +157,7 @@ PASS OCI title=Awlawiya Ticket Priority API -mohammed-zaid.sdai
 |---|---|
 | Stage | Set `STAGE = 3` in the same notebook. |
 | D3.A · Workflow | On my workshop branch, added a **Compile Python source** step (`python -m compileall -q app`) directly before **Install and test**. |
-| D3.A · Regression | Opened one PR from `workshop/sultan_sdaia` into `main`, then changed the rule in `app/domain.py` from `score >= 0.5` to `score > 0.5` on purpose. |
+| D3.A · Regression | Opened one PR from `workshop/mohammed-zaid.sdai` into `main`, then changed the rule in `app/domain.py` from `score >= 0.5` to `score > 0.5` on purpose. |
 | D3.A · Repair | Restored `score >= 0.5` and saved again to the same branch. |
 | D3.B · Review | Asked for a review inside the PR, replied to the feedback and recorded it in `REVIEW.md`. |
 | D3.C · Release | Merged after a green run, tagged `v1.0.0` on `main`, and checked the published image in temporary staging by its digest. |
