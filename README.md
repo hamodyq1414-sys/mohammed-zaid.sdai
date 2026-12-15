@@ -1,4 +1,4 @@
-# mohammed-zaid.sdai
+# mohammed-zaid.sdaia
 >> A small, testable service that suggests a priority for a support ticket. I didn't train a new model. The job was to take a ready-made model, turn it into a service another system can call, package it in a container that proves it works outside the notebook, and ship it through a reviewed, traceable release.
 
 📐 Architecture and design decisions: [ARCHITECTURE.md](ARCHITECTURE.md)
@@ -50,7 +50,7 @@ All three fields are required, and extra fields are rejected.
 
 | Step | What I did |
 |---|---|
-| Setup | Saved my own Drive copy of the workshop notebook (`mohammed-zaid.sdai`), connected the runtime and ran Setup with `STAGE = 1`. |
+| Setup | Saved my own Drive copy of the workshop notebook (`mohammed-zaid.sdaia`), connected the runtime and ran Setup with `STAGE = 1`. |
 | D1.A · Contract | Read `TicketRequest` in `app/main.py` and identified the three fields and their limits. |
 | D1.B · Trace | Followed a request from `main.py` → `domain.py` → `model_adapter.py`, and found that `MODEL_PATH` in `settings.py` selects the model artifact. |
 | D1.C · Test | Added one new rejection case to `tests/test_api.py`, ran the tests and the demo, and confirmed 200 / 422 / 503. |
@@ -106,7 +106,7 @@ Output from the D1.C demo:
 **`Dockerfile`**: an OCI title label, so the image identifies itself:
 
 ```dockerfile
-LABEL org.opencontainers.image.title="Awlawiya Ticket Priority API - mohammed-zaid.sdai"
+LABEL org.opencontainers.image.title="Awlawiya Ticket Priority API - mohammed-zaid.sdaia"
 ```
 
 **`compose.yaml`**: only the host side of the port mapping changed:
@@ -144,7 +144,7 @@ The expected output of **Verify the Day 2 port and image label** in Actions:
 
 ```
 PASS host address=127.0.0.1:8081
-PASS OCI title=Awlawiya Ticket Priority API -mohammed-zaid.sdai
+PASS OCI title=Awlawiya Ticket Priority API -mohammed-zaid.sdaia
 ```
 
 > A pytest pass in Colab does not replace the Docker run. The container is only proven once the Compose step passes in GitHub Actions.
@@ -157,7 +157,7 @@ PASS OCI title=Awlawiya Ticket Priority API -mohammed-zaid.sdai
 |---|---|
 | Stage | Set `STAGE = 3` in the same notebook. |
 | D3.A · Workflow | On my workshop branch, added a **Compile Python source** step (`python -m compileall -q app`) directly before **Install and test**. |
-| D3.A · Regression | Opened one PR from `workshop/mohammed-zaid.sdai` into `main`, then changed the rule in `app/domain.py` from `score >= 0.5` to `score > 0.5` on purpose. |
+| D3.A · Regression | Opened one PR from `workshop/mohammed-zaid.sdaia` into `main`, then changed the rule in `app/domain.py` from `score >= 0.5` to `score > 0.5` on purpose. |
 | D3.A · Repair | Restored `score >= 0.5` and saved again to the same branch. |
 | D3.B · Review | Asked for a review inside the PR, replied to the feedback and recorded it in `REVIEW.md`. |
 | D3.C · Release | Merged after a green run, tagged `v1.0.0` on `main`, and checked the published image in temporary staging by its digest. |
@@ -248,7 +248,7 @@ The API is then available at `http://127.0.0.1:8081`.
 | Item | Link |
 |---|---|
 | Repository | <!-- add link --> |
-| Working branch | `mohammed-zaid.sdai` |
+| Working branch | `mohammed-zaid.sdaia` |
 | Day 1 commit (`Day 1: complete model API`) | <!-- add commit link + SHA --> |
 | Day 1 green Actions run | <!-- add run link --> |
 | Day 2 commit (`Day 2: verify Docker Compose`) | <!-- add commit link + SHA --> |
@@ -259,7 +259,7 @@ The API is then available at `http://127.0.0.1:8081`.
 | Final commit SHA on `main` | <!-- add SHA --> |
 | Release / tag `v1.0.0` | <!-- add release link --> |
 | Staging run (HTTP PASS) | <!-- add run link --> |
-| Image reference | `mohammed-zaid.sdai` <!-- add digest --> |
+| Image reference | `mohammed-zaid.sdaia` <!-- add digest --> |
 | Run with `awlawiya-stage-3` artifact | <!-- add run link --> |
 
 ---
