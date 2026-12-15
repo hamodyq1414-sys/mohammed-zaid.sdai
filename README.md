@@ -104,7 +104,7 @@ Output from the D1.C demo:
 **`Dockerfile`**: an OCI title label, so the image identifies itself:
 
 ```dockerfile
-LABEL org.opencontainers.image.title="Awlawiya Ticket Priority API - Sultan_SDAIA"
+LABEL org.opencontainers.image.title="Awlawiya Ticket Priority API - mohammed-zaid.sdai"
 ```
 
 **`compose.yaml`**: only the host side of the port mapping changed:
@@ -142,7 +142,7 @@ The expected output of **Verify the Day 2 port and image label** in Actions:
 
 ```
 PASS host address=127.0.0.1:8081
-PASS OCI title=Awlawiya Ticket Priority API - Sultan_SDAIA
+PASS OCI title=Awlawiya Ticket Priority API -mohammed-zaid.sdai
 ```
 
 > A pytest pass in Colab does not replace the Docker run. The container is only proven once the Compose step passes in GitHub Actions.
@@ -182,7 +182,7 @@ The API is then available at `http://127.0.0.1:8081`.
 | Item | Link |
 |---|---|
 | Repository | <!-- add link --> |
-| Working branch | `workshop/sultan_sdaia` |
+| Working branch | `workshop/mohammed-zaid.sdai` |
 | Day 1 commit (`Day 1: complete model API`) | <!-- add commit link + SHA --> |
 | Day 1 green Actions run | <!-- add run link --> |
 | Day 2 commit (`Day 2: verify Docker Compose`) | <!-- add commit link + SHA --> |
