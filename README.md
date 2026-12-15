@@ -1,5 +1,7 @@
 # mohammed-zaid.sdai
-> A small, testable service that suggests a priority for a support ticket. I didn't train a new model. The job was to take a ready-made model, turn it into a service another system can call, then package it in a container that proves it works outside the notebook.
+>> A small, testable service that suggests a priority for a support ticket. I didn't train a new model. The job was to take a ready-made model, turn it into a service another system can call, package it in a container that proves it works outside the notebook, and ship it through a reviewed, traceable release.
+
+📐 Architecture and design decisions: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ---
 
@@ -149,21 +151,85 @@ PASS OCI title=Awlawiya Ticket Priority API -mohammed-zaid.sdai
 
 ---
 
+## Day 3 · Release — what I did
+
+| Step | What I did |
+|---|---|
+| Stage | Set `STAGE = 3` in the same notebook. |
+| D3.A · Workflow | On my workshop branch, added a **Compile Python source** step (`python -m compileall -q app`) directly before **Install and test**. |
+| D3.A · Regression | Opened one PR from `workshop/sultan_sdaia` into `main`, then changed the rule in `app/domain.py` from `score >= 0.5` to `score > 0.5` on purpose. |
+| D3.A · Repair | Restored `score >= 0.5` and saved again to the same branch. |
+| D3.B · Review | Asked for a review inside the PR, replied to the feedback and recorded it in `REVIEW.md`. |
+| D3.C · Release | Merged after a green run, tagged `v1.0.0` on `main`, and checked the published image in temporary staging by its digest. |
+
+### The controlled regression
+
+A one-character change in the decision rule:
+
+```python
+# intentional regression
+return Prediction("high" if score > 0.5 else "normal", ...)
+
+# restored
+return Prediction("high" if score >= 0.5 else "normal", ...)
+```
+
+The boundary unit test in `tests/test_core.py` is what caught it:
+
+```python
+assert predict(ticket, DummyModel(0.5)).priority == "high"
+```
+
+With `>`, a score of exactly `0.5` became `normal`, so the test failed:
+
+| Version | Result |
+|---|---|
+| `score > 0.5` (regression) | ❌ `1 failed, 12 passed`: `test_threshold_boundary` |
+| `score >= 0.5` (restored) | ✅ `13 passed` |
+
+I didn't touch the test to make the failure go away. The test was right and the code was wrong.
+
+### Quality gates at Stage 3
+
+| Gate | Tool | Result on the repaired version |
+|---|---|---|
+| Syntax | `python -m compileall -q app` | ✅ |
+| Lint | `ruff check app tests scripts` | ✅ All checks passed |
+| Format | `ruff format --check app tests scripts` | ✅ 9 files already formatted |
+| Types | `mypy app` (strict) | ✅ No issues in 5 source files |
+| Behavior | `pytest -q` | ✅ 13 passed |
+| Human review | `REVIEW.md` → `Reviewer decision: accept` | ⏳ Recorded only after the reviewer accepts |
+
+### Why it's set up this way
+
+- **The boundary is where bugs hide.** `0.499` and `0.5` sit right next to each other, and the test checks both sides. A test that only used `0.2` and `0.9` would have missed this change.
+- **Red first, then green.** Seeing the pipeline fail on a known mistake proves the checks actually guard the rule, not just that they run.
+- **A human decides the merge.** Actions checks that `REVIEW.md` says `accept`; it can't check who reviewed. That's why the decision is recorded only after a real reviewer agrees.
+- **Release by digest, not by name.** A tag like `v1.0.0` can be moved, but an `@sha256:` digest can't. Staging pulls the exact digest, so the image that passed the HTTP check is provably the one that was published.
+
+---
+
 ## What I learned
 
 - **Live ≠ ready.** The app can be running (`/health` = 200) while the model is not usable (`/ready` = 503). Returning a made-up priority would hide the failure. Reporting 503 is the honest answer.
 - **Keep the rule out of HTTP.** The `0.5` threshold lives in `app/domain.py`, not in the route, so it can be unit-tested with a fake score (`0.499 → normal`, `0.5 → high`) without starting a server.
 - **Validate before scoring.** Bad input never reaches the model. The contract rejects it first with a clear 422.
 - **"Passes in the notebook" is not "runs in production."** Packaging the same code in a container and checking it over real HTTP is what proves it runs outside my environment.
+- **A pipeline is only as good as what it catches.** The intentional regression showed that one boundary test was enough to block a silent change in the business rule.
+
+## Engineering decision & limitation
+
+- **Decision:** I kept the threshold rule in `app/domain.py`, away from FastAPI, and tested it with a dummy model at exactly `0.499` and `0.5`. The rule can change or be tested without starting a server, loading the model or running Docker.
+- **Limitation:** All cases are synthetic, so passing tests prove the service follows its contract, not that the model is accurate or fair on real tickets. Before production it would need evaluation on real, governed data, monitoring and authentication.
 
 ---
 
 ## How to rerun
 
 **In Colab**
-1. Open `notebooks/Awlawiya.ipynb` (or my Drive copy) and keep `STAGE = 2`.
-2. Run Setup, then sections **D1.A → D2.C** in order.
-3. Expected: `13 passed`.
+1. Open `notebooks/Awlawiya.ipynb` (or my Drive copy). It is set to `STAGE = 3`.
+2. Run Setup, then all sections **D1.A → D3.B** in order.
+3. Expected: `13 passed`, plus clean Ruff and mypy output.
 
 **With Docker** (from the Actions artifact)
 
@@ -182,11 +248,19 @@ The API is then available at `http://127.0.0.1:8081`.
 | Item | Link |
 |---|---|
 | Repository | <!-- add link --> |
-| Working branch | `workshop/mohammed-zaid.sdai` |
+| Working branch | `mohammed-zaid.sdai` |
 | Day 1 commit (`Day 1: complete model API`) | <!-- add commit link + SHA --> |
 | Day 1 green Actions run | <!-- add run link --> |
 | Day 2 commit (`Day 2: verify Docker Compose`) | <!-- add commit link + SHA --> |
 | Day 2 Actions run (Compose + port/label check) | <!-- add run link --> |
+| Reviewed pull request | <!-- add PR link --> |
+| Intended red run (`score > 0.5`) | <!-- add run link --> |
+| Green run after the fix | <!-- add run link --> |
+| Final commit SHA on `main` | <!-- add SHA --> |
+| Release / tag `v1.0.0` | <!-- add release link --> |
+| Staging run (HTTP PASS) | <!-- add run link --> |
+| Image reference | `mohammed-zaid.sdai` <!-- add digest --> |
+| Run with `awlawiya-stage-3` artifact | <!-- add run link --> |
 
 ---
 
@@ -194,7 +268,9 @@ The API is then available at `http://127.0.0.1:8081`.
 
 | Day | Status |
 |---|---|
-| Day 1 · API | ✅ Done in Colab · ⏳ GitHub commit and Actions run pending |
+| Day 1 · API | ✅ Done in Colab · ⏳ GitHub run link pending |
 | Day 2 · Container | ✅ Done in Colab · ⏳ Docker Compose run in Actions pending |
-| Day 3 · Release | ⬜ Next |
+| Day 3 · Release | ✅ Regression and repair verified locally · ⏳ PR, review, release and staging pending |
+
+
 
