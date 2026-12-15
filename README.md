@@ -48,7 +48,7 @@ All three fields are required, and extra fields are rejected.
 
 | Step | What I did |
 |---|---|
-| Setup | Saved my own Drive copy of the workshop notebook (`Awlawiya_Sultan_SDAIA.ipynb`), connected the runtime and ran Setup with `STAGE = 1`. |
+| Setup | Saved my own Drive copy of the workshop notebook (`mohammed-zaid.sdai`), connected the runtime and ran Setup with `STAGE = 1`. |
 | D1.A · Contract | Read `TicketRequest` in `app/main.py` and identified the three fields and their limits. |
 | D1.B · Trace | Followed a request from `main.py` → `domain.py` → `model_adapter.py`, and found that `MODEL_PATH` in `settings.py` selects the model artifact. |
 | D1.C · Test | Added one new rejection case to `tests/test_api.py`, ran the tests and the demo, and confirmed 200 / 422 / 503. |
