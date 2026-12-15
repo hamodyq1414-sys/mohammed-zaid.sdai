@@ -272,5 +272,7 @@ The API is then available at `http://127.0.0.1:8081`.
 | Day 2 · Container | ✅ Done in Colab · ⏳ Docker Compose run in Actions pending |
 | Day 3 · Release | ✅ Regression and repair verified locally · ⏳ PR, review, release and staging pending |
 
+Training-program reference: [SDAIA Academy on GitHub](https://github.com/hamodyq1414-sys/mohammed-zaid.sdaia))
+
 
 
